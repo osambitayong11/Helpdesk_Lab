@@ -78,7 +78,28 @@ export function TicketQueue({ tickets }: { tickets: Ticket[] }) {
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
+        <>
+        <ul className="space-y-3 md:hidden">
+          {results.map((ticket) => (
+            <li key={ticket.id} className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+              <Link href={`/tickets/${ticket.id}`} className="font-medium hover:underline">
+                {ticket.number}
+              </Link>
+              <p className="mt-1 text-sm">{ticket.title}</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {ticket.requester_name} · {ticket.category}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <Badge variant={ticket.priority === "urgent" ? "destructive" : "secondary"}>
+                  {priorityLabels[ticket.priority]}
+                </Badge>
+                <Badge variant="outline">{statusLabels[ticket.status]}</Badge>
+                <Badge variant="outline">{ticket.assignee}</Badge>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
           <table className="min-w-full text-left text-sm">
             <thead className="border-b border-border bg-muted/60 text-muted-foreground">
               <tr>
@@ -113,6 +134,7 @@ export function TicketQueue({ tickets }: { tickets: Ticket[] }) {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

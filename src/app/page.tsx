@@ -1,9 +1,25 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { TicketQueue } from "@/components/ticket-queue";
 import { buttonVariants } from "@/components/ui/button";
 import { listTickets, statusLabels, statuses } from "@/lib/tickets";
 
-export default async function HomePage() {
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+          <div className="h-8 w-56 animate-pulse rounded-md bg-muted" />
+          <div className="mt-8 h-64 animate-pulse rounded-xl bg-muted" />
+        </main>
+      }
+    >
+      <QueueBoard />
+    </Suspense>
+  );
+}
+
+async function QueueBoard() {
   const tickets = await listTickets();
   const counts = Object.fromEntries(
     statuses.map((status) => [

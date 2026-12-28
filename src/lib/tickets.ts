@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { sql } from "@/lib/db";
 import type { Ticket, TicketComment, TicketEvent } from "@/lib/ticket-meta";
 
@@ -24,6 +25,7 @@ export type {
 } from "@/lib/ticket-meta";
 
 export async function listTickets() {
+  await connection();
   return sql<Ticket>(
     `select id, number, title, description, requester_name, requester_email,
             category, priority, status, assignee, created_at::text, updated_at::text
@@ -35,11 +37,13 @@ export async function listTickets() {
          when 'medium' then 3
          else 4
        end,
-       updated_at desc`,
+       updated_at desc,
+       number desc`,
   );
 }
 
 export async function getTicket(id: number) {
+  await connection();
   const rows = await sql<Ticket>(
     `select id, number, title, description, requester_name, requester_email,
             category, priority, status, assignee, created_at::text, updated_at::text
@@ -51,6 +55,7 @@ export async function getTicket(id: number) {
 }
 
 export async function listComments(ticketId: number) {
+  await connection();
   return sql<TicketComment>(
     `select id, ticket_id, author, body, created_at::text
      from ticket_comments
@@ -61,6 +66,7 @@ export async function listComments(ticketId: number) {
 }
 
 export async function listEvents(ticketId: number) {
+  await connection();
   return sql<TicketEvent>(
     `select id, ticket_id, actor, message, created_at::text
      from ticket_events
@@ -71,6 +77,7 @@ export async function listEvents(ticketId: number) {
 }
 
 export async function nextTicketNumber() {
+  await connection();
   const rows = await sql<{ max_number: string | null }>(
     `select max(number) as max_number from tickets`,
   );

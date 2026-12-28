@@ -73,7 +73,10 @@ export async function updateTicket(formData: FormData) {
   const status = readString(formData, "status");
   const priority = readString(formData, "priority");
   const assignee = readString(formData, "assignee");
-  const actor = readString(formData, "actor") || "Help desk";
+  const actor = readString(formData, "actor");
+  if (!isAssignee(actor) || actor === "Unassigned") {
+    throw new Error("Choose the technician who is updating the ticket.");
+  }
 
   if (!Number.isInteger(id) || !isStatus(status) || !isPriority(priority) || !isAssignee(assignee)) {
     throw new Error("The ticket update is missing a valid status, priority, or assignee.");
@@ -113,7 +116,10 @@ export async function updateTicket(formData: FormData) {
 export async function addComment(formData: FormData) {
   await assertSameOriginWrite();
   const id = Number(readString(formData, "id"));
-  const author = readString(formData, "author") || "Help desk";
+  const author = readString(formData, "author");
+  if (!isAssignee(author) || author === "Unassigned") {
+    throw new Error("Choose the technician who is writing the note.");
+  }
   const body = readString(formData, "body");
   if (!Number.isInteger(id) || !body) {
     throw new Error("Write a comment before saving.");

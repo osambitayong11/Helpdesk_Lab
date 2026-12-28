@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { addComment, updateTicket } from "@/app/actions";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,25 @@ import {
 } from "@/lib/tickets";
 
 export default async function TicketPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+          <div className="h-8 w-56 animate-pulse rounded-md bg-muted" />
+          <div className="mt-8 h-64 animate-pulse rounded-xl bg-muted" />
+        </main>
+      }
+    >
+      <TicketDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function TicketDetail({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -59,10 +79,21 @@ export default async function TicketPage({
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
         <section className="space-y-6">
-          <form action={updateTicket} className="space-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+          <form
+            key={ticket.updated_at}
+            action={updateTicket}
+            className="space-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10"
+          >
             <h2 className="font-heading text-xl">Update ticket</h2>
             <input type="hidden" name="id" value={ticket.id} />
-            <input type="hidden" name="actor" value="Alex Rivera" />
+            <SelectField
+              label="Working as"
+              name="actor"
+              defaultValue="Alex Rivera"
+              options={assignees
+                .filter((assignee) => assignee !== "Unassigned")
+                .map((assignee) => ({ value: assignee, label: assignee }))}
+            />
             <div className="grid gap-4 sm:grid-cols-3">
               <SelectField label="Status" name="status" defaultValue={ticket.status} options={statuses.map((status) => ({ value: status, label: statusLabels[status] }))} />
               <SelectField label="Priority" name="priority" defaultValue={ticket.priority} options={priorities.map((priority) => ({ value: priority, label: priorityLabels[priority] }))} />
@@ -90,9 +121,16 @@ export default async function TicketPage({
                 ))}
               </ul>
             )}
-            <form action={addComment} className="mt-5 space-y-3">
+            <form key={`${ticket.id}-${comments.length}`} action={addComment} className="mt-5 space-y-3">
               <input type="hidden" name="id" value={ticket.id} />
-              <input type="hidden" name="author" value="Alex Rivera" />
+              <SelectField
+                label="Note author"
+                name="author"
+                defaultValue="Alex Rivera"
+                options={assignees
+                  .filter((assignee) => assignee !== "Unassigned")
+                  .map((assignee) => ({ value: assignee, label: assignee }))}
+              />
               <Label htmlFor="body">Add a note</Label>
               <Textarea id="body" name="body" required rows={4} />
               <Button type="submit">Save note</Button>
