@@ -2,8 +2,6 @@
 
 A portfolio project for help desk and IT support roles. It includes a working ticketing queue and an optional AWS Active Directory lab kit.
 
-Capstone Atlas is a separate project. This repository is only the help desk lab.
-
 ## What you can do
 
 - Triage sample tickets, create new ones, assign them, and add work notes
