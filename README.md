@@ -7,6 +7,7 @@ A portfolio project for help desk and IT support roles. It includes a working ti
 - Triage sample tickets, create new ones, assign them, and add work notes
 - Follow the AD lab guide when you are ready to launch Windows servers in your own AWS account
 - Use the portfolio page for resume bullets and interview talking points
+- Open `docs/Northline-Help-Desk-Guide.pptx` for a walkthrough of the code and help desk job tips
 
 The ticketing app stores data in Postgres when `DATABASE_URL` is set. Local development uses an embedded database in `.pglite/`.
 
